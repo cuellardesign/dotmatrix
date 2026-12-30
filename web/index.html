@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Dotmatrix: una Game Boy en tu navegador</title>
+    <meta name="description" content="Juega a Tobu Tobu Girl en una Game Boy programada desde cero en Rust. Sin instalar nada." />
+    <meta name="theme-color" content="#15170f" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%231f1f1f' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23c4cfa1' d='M1 1h1v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header>
+      <h1>Dotmatrix</h1>
+      <p>Una Game Boy hecha desde cero, en tu navegador.</p>
+    </header>
+
+    <main>
+      <div class="console">
+        <svg id="speaker" aria-hidden="true"></svg>
+        <div id="stage" tabindex="-1" aria-label="Pantalla del juego">
+          <canvas id="screen" width="160" height="144"></canvas>
+          <button id="play" type="button" disabled>
+            <span id="play-label">Cargando…</span>
+            <small>Tobu Tobu Girl</small>
+          </button>
+        </div>
+
+        <p id="status" role="status"></p>
+
+        <div id="touch" aria-hidden="true">
+          <div class="pad" data-pad></div>
+          <kbd class="pad-key">Flechas</kbd>
+          <div class="actions">
+            <span class="round" data-button="b">B<kbd>Z</kbd></span>
+            <span class="round" data-button="a">A<kbd>X</kbd></span>
+          </div>
+          <div class="menu">
+            <span class="pill" data-button="select">Select<kbd>Retroceso</kbd></span>
+            <span class="pill" data-button="start">Start<kbd>Enter</kbd></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="inside" type="button" aria-pressed="false" aria-controls="debugger" aria-keyshortcuts="D">Ver por dentro <kbd aria-hidden="true">D</kbd></button>
+        <button id="options" type="button" aria-expanded="false" aria-controls="menu">Opciones</button>
+        <div id="menu" class="toolbar" role="toolbar" aria-label="Opciones">
+          <button id="pause" type="button" aria-pressed="false" disabled aria-keyshortcuts="P">Pausa <kbd aria-hidden="true">P</kbd></button>
+          <button id="mute" type="button" aria-pressed="false" disabled aria-keyshortcuts="M">Silenciar <kbd aria-hidden="true">M</kbd></button>
+          <button id="save-state" type="button" disabled aria-keyshortcuts="G">Guardar punto <kbd aria-hidden="true">G</kbd></button>
+          <button id="load-state" type="button" disabled aria-keyshortcuts="V">Volver al punto <kbd aria-hidden="true">V</kbd></button>
+          <button id="rewind" type="button" disabled aria-keyshortcuts="R">Rebobinar <kbd aria-hidden="true">R</kbd></button>
+          <button id="palette" type="button" aria-keyshortcuts="C">Colores <kbd aria-hidden="true">C</kbd></button>
+          <button id="fullscreen" type="button">Pantalla completa</button>
+          <button id="open" type="button">Abrir otro juego</button>
+          <input id="file" type="file" accept=".gb,.gbc" hidden />
+        </div>
+      </div>
+
+      <section id="debugger" aria-label="La consola por dentro">
+        <div class="moves" role="group" aria-label="Avanzar poco a poco">
+          <button id="step" type="button">Una instrucción</button>
+          <button id="step-line" type="button">Una línea</button>
+          <button id="step-frame" type="button">Una imagen</button>
+          <button id="slow" type="button" aria-pressed="false">Cámara lenta</button>
+        </div>
+        <p>A cámara lenta se ve cómo la consola dibuja la pantalla línea a línea, de arriba abajo.</p>
+
+        <div class="panel wide">
+          <h2>Memoria</h2>
+          <p>Cada punto es uno de los 65.536 datos de la consola. Se encienden los que acaban de cambiar. Pulsa uno para parar el juego cuando cambie.</p>
+          <div class="memory">
+            <canvas id="memory-map" width="256" height="256"></canvas>
+            <ol aria-label="Zonas de la memoria, de arriba abajo">
+              <li style="--rows: 128">El juego</li>
+              <li style="--rows: 32">Dibujos</li>
+              <li style="--rows: 32">Partida guardada</li>
+              <li style="--rows: 32">Memoria de trabajo</li>
+              <li style="--rows: 32">Repetida, y al final sprites, sonido y mandos</li>
+            </ol>
+          </div>
+          <output id="memory-value">Pasa el ratón por encima para ver un dato</output>
+        </div>
+
+        <div class="panel">
+          <h2>Procesador</h2>
+          <p>Los números con los que trabaja ahora mismo. Se marcan los que cambian.</p>
+          <dl id="registers"></dl>
+          <div id="flags"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Instrucciones</h2>
+          <p>Lo siguiente que va a hacer. Arriba, la próxima.</p>
+          <ol id="instructions"></ol>
+        </div>
+
+        <div class="panel">
+          <h2>Parar el juego</h2>
+          <p>Las direcciones van en hexadecimal, como C0A0. Vacío, no para.</p>
+          <label>Al llegar a esta instrucción <input id="breakpoint" autocomplete="off" spellcheck="false" maxlength="6" /></label>
+          <label>Al cambiar este dato <input id="watch" autocomplete="off" spellcheck="false" maxlength="6" /></label>
+        </div>
+
+        <div class="panel">
+          <h2>Fondo</h2>
+          <p>El escenario entero. El recuadro es lo que se ve en la pantalla.</p>
+          <canvas id="background" width="256" height="256"></canvas>
+        </div>
+
+        <div class="panel">
+          <h2>Piezas</h2>
+          <p>Los dibujos de 8 × 8 puntos con los que se monta todo.</p>
+          <canvas id="tiles" width="192" height="128"></canvas>
+        </div>
+
+        <div class="panel">
+          <h2>Sprites</h2>
+          <p>Los 40 dibujos que se mueven sueltos. Los apagados están fuera de la pantalla.</p>
+          <canvas id="sprites" width="100" height="72"></canvas>
+        </div>
+
+        <div class="panel">
+          <h2>Paletas</h2>
+          <p>Qué tono le toca a cada número. Los juegos las cambian para hacer fundidos.</p>
+          <div class="palettes">
+            <span>Fondo</span><div data-palette="FF47"></div>
+            <span>Sprites 1</span><div data-palette="FF48"></div>
+            <span>Sprites 2</span><div data-palette="FF49"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="help">
+      <h2>Teclas</h2>
+      <dl>
+        <div><dt><kbd>Flechas</kbd></dt><dd>Moverse</dd></div>
+        <div><dt><kbd>X</kbd> <kbd>Z</kbd></dt><dd>A y B</dd></div>
+        <div><dt><kbd>Enter</kbd></dt><dd>Start</dd></div>
+        <div><dt><kbd>Retroceso</kbd></dt><dd>Select</dd></div>
+        <div><dt><kbd>P</kbd> <kbd>M</kbd></dt><dd>Pausa y silencio</dd></div>
+        <div><dt><kbd>G</kbd> <kbd>V</kbd></dt><dd>Guardar un punto y volver a él</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Mantener para rebobinar</dd></div>
+        <div><dt><kbd>D</kbd></dt><dd>Ver la consola por dentro</dd></div>
+      </dl>
+    </section>
+
+    <footer>
+      <p>
+        Si abres un juego tuyo, no sale de tu dispositivo: no se envía a ningún sitio. Las partidas se
+        guardan en este navegador.
+      </p>
+      <p>
+        <a href="https://tangramgames.itch.io/tobutobugirl">Tobu Tobu Girl</a>, de Tangram Games: código
+        <a href="https://github.com/SimonLarsen/tobutobugirl/blob/master/LICENSE">MIT</a>, gráficos y
+        música <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>.
+      </p>
+      <p>
+        Hecho con ayuda de IA (Claude) y dirigido por Diego, de Cuéllar Design. Proyecto independiente,
+        sin relación con Nintendo.
+      </p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

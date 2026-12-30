@@ -1,0 +1,10 @@
+[package]
+name = "dotmatrix-bindgen"
+description = "Genera el JavaScript que acompaña al núcleo compilado para el navegador"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# Tiene que ser la misma versión que `wasm-bindgen` en crates/web.
+wasm-bindgen-cli-support = "=0.2.131"

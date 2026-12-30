@@ -1,0 +1,5 @@
+/* La consola es para ordenador. Móviles y ventanas estrechas llevan la sencilla,
+   que es provisional. La misma condición está en `screen.ts`. */
+@import "./simple.css" not all and (min-width: 800px) and (pointer: fine);
+@import "./console.css" (min-width: 800px) and (pointer: fine);
+@import "./debugger.css" (min-width: 800px) and (pointer: fine);

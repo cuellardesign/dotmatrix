@@ -1,0 +1,259 @@
+#debugger {
+  display: none;
+}
+
+.debugging #debugger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.75rem;
+  align-content: start;
+  width: 100%;
+  max-width: 1100px;
+  padding: 0.5rem 0 2rem;
+}
+
+.debugging main {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 44px;
+  height: auto;
+  padding: 16px;
+}
+
+.debugging .controls {
+  position: relative;
+  inset: auto;
+  justify-content: center;
+  gap: 8px;
+}
+
+.debugging #status {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  left: 0;
+  max-width: none;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+/* La misma condición está en `screen.ts` */
+@media (min-width: 1200px) {
+  .debugging main {
+    grid-template: "console panels" auto "bar panels" 1fr / 42% minmax(0, 1fr);
+    align-items: start;
+    gap: 44px 24px;
+  }
+
+  .debugging .console {
+    position: sticky;
+    top: 16px;
+  }
+
+  .debugging .controls {
+    position: sticky;
+    top: calc(60px + 228 * var(--px));
+  }
+
+  .debugging #debugger {
+    grid-area: panels;
+  }
+}
+
+#debugger h2,
+#debugger p {
+  margin: 0;
+}
+
+#debugger h2 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+#debugger > p,
+.moves,
+.panel.wide {
+  grid-column: 1 / -1;
+}
+
+#debugger > p {
+  margin-top: -1rem;
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+}
+
+.panel p {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.moves button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--cream);
+  box-shadow: 0 4px 0 var(--cream-dark);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.moves button:active,
+.moves button[aria-pressed="true"] {
+  translate: 0 4px;
+  box-shadow: none;
+}
+
+.moves button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+#debugger canvas {
+  width: 100%;
+  image-rendering: pixelated;
+}
+
+.memory {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(8rem, 1fr);
+  gap: 0.75rem;
+}
+
+#memory-map {
+  cursor: crosshair;
+}
+
+.memory ol {
+  display: grid;
+  grid-template-rows: 128fr 32fr 32fr 32fr 32fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.memory li {
+  min-height: 0;
+  padding: 0.15rem 0 0 0.5rem;
+  border-left: 4px solid var(--ink);
+  border-top: 2px solid var(--back);
+}
+
+#memory-value,
+#registers dd,
+#instructions,
+#debugger input {
+  font-variant-numeric: tabular-nums;
+}
+
+#registers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+}
+
+#registers div {
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+}
+
+#registers dd {
+  margin: 0;
+  padding: 0 0.25rem;
+  border-radius: 4px;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+#registers dd.changed {
+  background: var(--cream);
+}
+
+#flags {
+  display: flex;
+  gap: 0.35rem;
+}
+
+#flags span {
+  width: 1.75rem;
+  border-radius: 4px;
+  text-align: center;
+  font-weight: 700;
+  opacity: 0.4;
+}
+
+#flags span.on {
+  background: var(--ink);
+  color: #fff;
+  opacity: 1;
+}
+
+#instructions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.5;
+}
+
+#instructions li {
+  padding: 0 0.4rem;
+  border-radius: 4px;
+}
+
+#instructions li:first-child {
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+
+#instructions span {
+  display: inline-block;
+  width: 3.25rem;
+}
+
+#debugger label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+#debugger input {
+  width: 6rem;
+  min-height: 40px;
+  padding: 0 0.6rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.palettes {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+[data-palette] {
+  display: flex;
+}
+
+[data-palette] i {
+  flex: 1;
+  height: 1.75rem;
+}

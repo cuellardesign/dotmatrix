@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  ROMS_URL: https://github.com/c-sp/game-boy-test-roms/releases/download/v7.0/game-boy-test-roms-v7.0.zip
+  ROMS_SHA256: b9a9d7a1075aa35a3d07c07c34974048672d8520dca9e07a50178f5860c3832c
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Rust and system libraries
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+          rustup default stable
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libudev-dev
+      - name: Test ROMs
+        run: |
+          curl -sSfL "$ROMS_URL" -o roms.zip
+          echo "$ROMS_SHA256  roms.zip" | sha256sum --check
+          unzip -q roms.zip -d test-roms
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+      - name: Accuracy table is up to date
+        run: node scripts/accuracy.mjs --check
+      - name: Web
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          npm test

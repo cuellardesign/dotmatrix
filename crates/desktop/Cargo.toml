@@ -1,0 +1,18 @@
+[package]
+name = "dotmatrix-desktop"
+description = "Dotmatrix en una ventana de escritorio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dotmatrix"
+path = "src/main.rs"
+
+[dependencies]
+dotmatrix-core = { path = "../core" }
+gilrs = "0.11"
+cpal = "0.18"
+rfd = "0.18"
+softbuffer = "0.4"
+winit = "0.30"

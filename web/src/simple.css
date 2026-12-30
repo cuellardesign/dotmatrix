@@ -1,0 +1,414 @@
+/* Aspecto provisional: el definitivo se elige con referencias. */
+:root {
+  color-scheme: dark;
+  --ink: #e9ecdc;
+  --soft: #a9b08f;
+  --back: #15170f;
+  --panel: #23271a;
+  --line: #424a30;
+  --accent: #c4cfa1;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: var(--back);
+  color: var(--ink);
+}
+
+header {
+  text-align: center;
+}
+
+h1,
+h2,
+header p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+header p,
+footer {
+  color: var(--soft);
+}
+
+/* La pantalla coge el alto que sobra: se ve entera sin desplazarse. */
+#stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(288px, calc(100dvh - 15rem), 864px);
+  margin-top: 1rem;
+  outline: none;
+}
+
+#screen {
+  grid-area: 1 / 1;
+  image-rendering: pixelated;
+}
+
+#play {
+  grid-area: 1 / 1;
+  display: grid;
+  padding: 0.75rem 2.5rem;
+  border: 0;
+  background: #1f1f1f;
+  color: #c4cfa1;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+#play small {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.playing #play {
+  display: none;
+}
+
+.paused #screen {
+  opacity: 0.5;
+}
+
+.dropping #stage {
+  outline: 3px dashed var(--accent);
+}
+
+#status {
+  min-height: 1.5em;
+  margin: 0.5rem 0;
+  text-align: center;
+  color: var(--soft);
+}
+
+#status.error {
+  color: #ffb4a2;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#stage:focus-visible {
+  outline: none;
+}
+
+.controls {
+  display: contents;
+}
+
+#inside,
+#options {
+  display: none;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.toolbar button {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.toolbar button:hover:enabled {
+  border-color: var(--accent);
+}
+
+.toolbar button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #1f1f1f;
+}
+
+.toolbar button:disabled {
+  opacity: 0.45;
+}
+
+#touch {
+  display: none;
+}
+
+.help,
+footer {
+  max-width: 44rem;
+  margin: 2.5rem auto 0;
+}
+
+h2 {
+  font-size: 1.1rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.5rem 2rem;
+  margin: 0.75rem 0 0;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+dd {
+  margin: 0;
+  color: var(--soft);
+}
+
+kbd {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+}
+
+footer {
+  font-size: 0.875rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* Móviles y tabletas */
+@media (pointer: coarse) {
+  .help {
+    display: none;
+  }
+
+  #stage {
+    height: min(calc((100vw - 2rem) * 0.9), 45dvh);
+  }
+
+  #touch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 1rem;
+    max-width: 30rem;
+    margin: 0.5rem auto 1.25rem;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+  }
+
+  #touch * {
+    touch-action: none;
+  }
+
+  .pad {
+    position: relative;
+    width: min(100%, 10rem);
+    aspect-ratio: 1;
+    background:
+      linear-gradient(var(--panel), var(--panel)) center / 100% 34% no-repeat,
+      linear-gradient(var(--panel), var(--panel)) center / 34% 100% no-repeat;
+  }
+
+  .pad::after {
+    content: "";
+    position: absolute;
+    width: 34%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent);
+    inset: 33%;
+    opacity: 0.25;
+  }
+
+  .pad.left::after {
+    translate: -80% 0;
+  }
+
+  .pad.right::after {
+    translate: 80% 0;
+  }
+
+  .pad.up::after {
+    translate: 0 -80%;
+  }
+
+  .pad.down::after {
+    translate: 0 80%;
+  }
+
+  .pad.left.up::after {
+    translate: -60% -60%;
+  }
+
+  .pad.right.up::after {
+    translate: 60% -60%;
+  }
+
+  .pad.left.down::after {
+    translate: -60% 60%;
+  }
+
+  .pad.right.down::after {
+    translate: 60% 60%;
+  }
+
+  .pad:is(.left, .right, .up, .down)::after {
+    opacity: 0.9;
+  }
+
+  .actions,
+  .menu {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .actions {
+    justify-content: flex-end;
+  }
+
+  .menu {
+    grid-column: 1 / -1;
+  }
+
+  .round,
+  .pill {
+    display: grid;
+    place-items: center;
+    background: var(--panel);
+    font-weight: 700;
+  }
+
+  .round {
+    width: 4.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  .round[data-button="a"] {
+    margin-bottom: 2rem;
+  }
+
+  .round[data-button="b"] {
+    margin-top: 2rem;
+  }
+
+  .pill {
+    min-width: 5.5rem;
+    min-height: 44px;
+    border-radius: 22px;
+  }
+
+  .round.pressed,
+  .pill.pressed {
+    background: var(--accent);
+    color: #1f1f1f;
+  }
+}
+
+/* Móvil tumbado: los mandos, a los lados de la pantalla */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  header {
+    display: none;
+  }
+
+  main {
+    position: relative;
+  }
+
+  #stage {
+    height: calc(100dvh - 4.5rem);
+    margin: 0 11rem;
+  }
+
+  #touch {
+    position: absolute;
+    inset: 0 0 auto;
+    max-width: none;
+    height: calc(100dvh - 4.5rem);
+    margin: 0;
+    pointer-events: none;
+  }
+
+  #touch > * {
+    pointer-events: auto;
+  }
+
+  .menu {
+    position: absolute;
+    inset: auto 0 0;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .menu > * {
+    pointer-events: auto;
+  }
+}
+
+/* Móvil pequeño: todos los mandos tienen que verse sin desplazarse */
+@media (pointer: coarse) and (orientation: portrait) and (max-height: 640px) {
+  body {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+  }
+
+  header p {
+    display: none;
+  }
+
+  #stage {
+    height: 40dvh;
+    margin-top: 0.5rem;
+  }
+
+  .pad {
+    width: 8rem;
+  }
+
+  .round {
+    width: 4rem;
+  }
+
+  .actions {
+    gap: 0.5rem;
+  }
+}
+
+/* Piezas que solo tiene la consola de ordenador */
+#speaker,
+#touch kbd,
+.toolbar kbd {
+  display: none;
+}
+
+#debugger,
+#inside {
+  display: none;
+}

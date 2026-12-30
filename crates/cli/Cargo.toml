@@ -1,0 +1,10 @@
+[package]
+name = "dotmatrix-cli"
+description = "Ejecuta una ROM sin ventana y guarda capturas de la pantalla"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dotmatrix-core = { path = "../core" }
+png = "0.18"

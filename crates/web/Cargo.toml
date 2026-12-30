@@ -1,0 +1,13 @@
+[package]
+name = "dotmatrix-web"
+description = "Puente entre el núcleo de Dotmatrix y el navegador"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+dotmatrix-core = { path = "../core" }
+wasm-bindgen = "=0.2.131"

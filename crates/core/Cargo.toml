@@ -1,0 +1,8 @@
+[package]
+name = "dotmatrix-core"
+description = "Núcleo de Dotmatrix: una Game Boy original emulada desde cero, sin dependencias"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

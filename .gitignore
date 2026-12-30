@@ -1,0 +1,15 @@
+/target
+# ROMs: ni juegos ni pruebas de terceros se suben nunca
+/test-roms
+*.gb
+*.gbc
+*.sav
+*.estado
+
+# Juegos y capturas de cada uno
+/juegos
+
+# Web: lo que se instala o se genera
+node_modules
+/web/dist
+/web/src/wasm

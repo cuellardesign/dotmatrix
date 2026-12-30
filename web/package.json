@@ -1,0 +1,25 @@
+{
+  "name": "dotmatrix-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "prepare-files": "node scripts/build-wasm.mjs && node scripts/get-game.mjs",
+    "dev": "npm run prepare-files && vite",
+    "movil": "npm run build && vite preview --mode movil --host",
+    "build": "npm run prepare-files && tsc && vite build",
+    "preview": "vite preview",
+    "test": "node --test \"tests/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "pngjs": "^7.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@fontsource-variable/gabarito": "^6.0.0"
+  }
+}

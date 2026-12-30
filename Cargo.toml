@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/cli", "crates/desktop", "crates/web", "crates/bindgen"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+
+# Las ROMs de prueba ejecutan millones de instrucciones: sin optimizar tardan mucho.
+[profile.test]
+opt-level = 2
