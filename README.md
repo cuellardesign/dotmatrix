@@ -2,6 +2,8 @@
 
 **A Game Boy you can play, rewind and look inside.** Written from scratch in Rust, running in your browser.
 
+### [Play it now](https://cuellardesign.github.io/dotmatrix/)
+
 ![Dotmatrix rewinding a game while its memory, CPU and graphics update live](docs/inside.gif)
 
 - **Play.** Keyboard, gamepad or touch, with sound and saved games. Games you open never leave your browser.

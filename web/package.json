@@ -1,7 +1,7 @@
 {
   "name": "dotmatrix-web",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "prepare-files": "node scripts/build-wasm.mjs && node scripts/get-game.mjs",
